@@ -58,14 +58,15 @@ export const BY_NAME: Record<string, Resonator> = Object.fromEntries(RESONATORS.
 // Default: every Resonator has 1 use. These support characters have 2 permanently.
 export const PERMANENT_TWO_USE = new Set(['Shorekeeper', 'Verina', 'Mornye', 'Baizhi', 'Suisui', 'Buling', 'Lily'])
 
-// ---- Current challenge cycle: Adversity Vanguard (versions 3.5 to 3.8, ends 22 December 2026) ----
-// Sources: third-party guides (senseos.gg, u7buy.com). Buff sizes for the enhanced Resonators are not published there.
+// ---- Current challenge cycle: Adversity Vanguard, latest patch 3.8 (cycle ends 22 December 2026) ----
+// Only the newest patch matters: past phases cannot be replayed. The enhanced list changes per phase.
+// UNCONFIRMED for 3.8: the newest list I could read is Phase 3 (patch 3.7, wuthering.th.gl). Replace it once the 3.8 list is known.
 export const CYCLE = {
   name: 'Adversity Vanguard',
-  versions: '3.5 to 3.8',
+  patch: '3.8',
   ends: '22 December 2026',
   // Combat buffs for the whole cycle.
-  enhanced: ['Jiyan', 'Yinlin', 'Jinhsi', 'Changli', 'Zhezhi', 'Xiangli Yao', 'Camellya', 'Carlotta', 'Roccia', 'Phoebe', 'Brant', 'Cantarella'],
+  enhanced: ['Jiyan', 'Yinlin', 'Jinhsi', 'Changli', 'Zhezhi', 'Xiangli Yao', 'Camellya', 'Carlotta', 'Roccia', 'Phoebe', 'Brant', 'Cantarella', 'Lynae'],
   // Emergency Agent: the player picks one Resonator who gets +1 Vigor (one extra use).
   agentExtraUses: 1,
   roundMultipliers: [1, 1.15, 1.25],

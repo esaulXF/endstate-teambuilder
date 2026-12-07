@@ -82,7 +82,7 @@ export default function App() {
           <h1>Endstate Matrix Team Builder</h1>
           <label className="switch">
             <input type="checkbox" checked={cycle} onChange={(e) => setCycle(e.target.checked)} />
-            <span>Include Cycle Bonuses <b className="cycle-tag">{CYCLE.name}, Patches {CYCLE.versions}</b></span>
+            <span>Include Cycle Bonuses <b className="cycle-tag">{CYCLE.name}, Patch {CYCLE.patch}</b></span>
           </label>
           {cycle && (
             <div className="cycle-box">
@@ -93,7 +93,7 @@ export default function App() {
                   {[...rosterList].sort().map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
-              <p className="hint">Ends {CYCLE.ends}. The {CYCLE.enhanced.length} Resonators marked ★ are enhanced and have combat buffs all cycle, so teams with them score slightly higher. Pick the one Resonator you made your Emergency Agent and they get one extra use. Scores are multiplied ×{CYCLE.roundMultipliers.join(', ×')} over the three rounds, and the Matrix Mimic and Cycle Medals add points on top; those do not change which teams are best.</p>
+              <p className="hint">Ends {CYCLE.ends}. The {CYCLE.enhanced.length} Resonators marked ★ are enhanced this patch and have combat buffs, so teams with them score slightly higher (this list is the newest one found, from patch 3.7, and may change for 3.8). Pick the one Resonator you made your Emergency Agent and they get one extra use. Scores are multiplied ×{CYCLE.roundMultipliers.join(', ×')} over the three rounds, and the Matrix Mimic and Cycle Medals add points on top; those do not change which teams are best.</p>
             </div>
           )}
         </div>
