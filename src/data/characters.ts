@@ -67,14 +67,15 @@ export const CYCLE = {
   ends: '22 December 2026',
   // Combat buffs for the whole cycle.
   enhanced: ['Jiyan', 'Yinlin', 'Jinhsi', 'Changli', 'Zhezhi', 'Xiangli Yao', 'Camellya', 'Carlotta', 'Roccia', 'Phoebe', 'Brant', 'Cantarella', 'Lynae'],
-  // Emergency Agent: the player picks one Resonator who gets +1 Vigor (one extra use).
+  // Emergency Agent: set by the game for each patch, gets +1 Vigor (one extra use). 3.8: Lucilla (seen in game, also in a datamine).
+  agent: 'Lucilla',
   agentExtraUses: 1,
   roundMultipliers: [1, 1.15, 1.25],
 }
 export const ENHANCED = new Set(CYCLE.enhanced)
 
-/** Uses of a Resonator. With the cycle on, the chosen Emergency Agent gets one extra use. */
-export function usesFor(name: string, cycleBonus: boolean, agent: string | null = null): number {
+/** Uses of a Resonator. With the cycle on, the Emergency Agent gets one extra use. */
+export function usesFor(name: string, cycleBonus: boolean): number {
   const base = PERMANENT_TWO_USE.has(name) ? 2 : 1
-  return cycleBonus && agent === name ? base + CYCLE.agentExtraUses : base
+  return cycleBonus && name === CYCLE.agent ? base + CYCLE.agentExtraUses : base
 }

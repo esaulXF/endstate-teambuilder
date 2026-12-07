@@ -9,10 +9,9 @@ assert.ok(RESONATORS.every((c) => c.version !== '0'), 'every Resonator has a rel
 
 // Default uses: Denia is 1 use, permanent supports are 2.
 assert.equal(usesFor('Denia', false), 1)
-assert.equal(usesFor('Denia', true, 'Denia'), 2)
 assert.equal(usesFor('Denia', true), 1)
-assert.equal(usesFor('Mornye', true, 'Mornye'), 3)
-assert.equal(usesFor('Denia', false, 'Denia'), 1)
+assert.equal(usesFor('Lucilla', true), 2, 'the Emergency Agent has one extra use')
+assert.equal(usesFor('Lucilla', false), 1)
 for (const n of PERMANENT_TWO_USE) assert.equal(usesFor(n, false), 2)
 assert.equal(usesFor('Aemeath', true), 1)
 assert.equal(usesFor('Lily', false), 2)
@@ -174,12 +173,12 @@ console.log('rover tests passed')
   setEnhanced(['Jinhsi', 'Zhezhi'])
   assert.equal(scoreTeam(['Jinhsi', 'Zhezhi', 'Verina']), base + 2, 'each enhanced member adds the bonus')
   setEnhanced([])
-  const names = ['Jinhsi', 'Zhezhi', 'Verina', 'Changli', 'Lupa', 'Brant', 'Aemeath', 'Lynae', 'Mornye']
-  const u = (n: string) => usesFor(n, true, 'Aemeath')
-  const pl = plan3(names, [], u, { enhanced: [...CYCLE.enhanced], agent: 'Aemeath' }) as any
+  const names = ['Jinhsi', 'Zhezhi', 'Verina', 'Changli', 'Lupa', 'Brant', 'Lucilla', 'Lynae', 'Mornye']
+  const u = (n: string) => usesFor(n, true)
+  const pl = plan3(names, [], u, { enhanced: [...CYCLE.enhanced], agent: 'Lucilla' }) as any
   assert.equal(pl.kind, 'ready')
-  assert.equal(pl.cycle.agent, 'Aemeath')
-  const count = pl.teams.flat().filter((n: string) => n === 'Aemeath').length
+  assert.equal(pl.cycle.agent, 'Lucilla')
+  const count = pl.teams.flat().filter((n: string) => n === 'Lucilla').length
   assert.ok(count <= 2, 'agent used at most twice')
   console.log('cycle tests passed')
 }

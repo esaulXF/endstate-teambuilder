@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { RESONATORS, ENHANCED, CATEGORY_LABEL, isRover, usesFor, type Category, type Element, type Role, type Resonator } from '../data/characters'
+import { RESONATORS, ENHANCED, CYCLE, CATEGORY_LABEL, isRover, usesFor, type Category, type Element, type Role, type Resonator } from '../data/characters'
 import { ELEMENT_COLOR, Medal, Stars } from './Medal'
 import { usePersistent } from '../lib/storage'
 
@@ -25,12 +25,11 @@ const QUICK_ADD: Partial<Record<Category, { label: string; names: string[] }>> =
 interface Props {
   roster: Set<string>
   cycleBonus: boolean
-  agent: string | null
   onToggle: (name: string) => void
   onSetMany: (names: string[], on: boolean) => void
 }
 
-export function Roster({ roster, cycleBonus, agent, onToggle, onSetMany }: Props) {
+export function Roster({ roster, cycleBonus, onToggle, onSetMany }: Props) {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<SortKey>('nameUp')
   const [el, setEl] = useState<Element | null>(null)
@@ -47,8 +46,8 @@ export function Roster({ roster, cycleBonus, agent, onToggle, onSetMany }: Props
   // A plain function (not a component) so tiles keep their identity and focus between renders.
   const tile = (c: Resonator) => {
     const on = roster.has(c.name)
-    const uses = usesFor(c.name, cycleBonus, agent)
-    const cyc = cycleBonus && agent === c.name
+    const uses = usesFor(c.name, cycleBonus)
+    const cyc = cycleBonus && c.name === CYCLE.agent
     const enh = cycleBonus && ENHANCED.has(c.name)
     return (
       <motion.button

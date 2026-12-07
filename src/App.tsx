@@ -27,7 +27,6 @@ export default function App() {
   const [theme, setTheme] = usePersistent<Theme>('wuwa-endstate-theme', legacyTheme(), (r) => (r === 'light' || r === 'flamingo' ? r : 'dark'))
   const [why, setWhy] = usePersistent<boolean>('wuwa-endstate-why', false, (r) => r === true)
   const [cycle, setCycle] = usePersistent<boolean>('wuwa-endstate-cycle-v2', false)
-  const [agentPick, setAgentPick] = usePersistent<string>('wuwa-endstate-agent', '', (r) => (typeof r === 'string' && r in BY_NAME ? r : ''))
   const [manual, setManual] = usePersistent<Slot[][]>('wuwa-endstate-manual-v2', [], (r) =>
     Array.isArray(r) ? r.map((t) => (Array.isArray(t) ? t.slice(0, 3).map((n) => (typeof n === 'string' && n in BY_NAME ? n : null)) : [null, null, null])) : [],
   )
@@ -40,8 +39,8 @@ export default function App() {
   }, [theme])
 
   const roster = useMemo(() => new Set(rosterList), [rosterList])
-  const agent = cycle && rosterList.includes(agentPick) ? agentPick : null
-  const usesOf = (n: string) => usesFor(n, cycle, agent)
+  const agent = cycle ? CYCLE.agent : null
+  const usesOf = (n: string) => usesFor(n, cycle)
 
   // Drop own-team picks that are no longer in the roster.
   useEffect(() => {
@@ -61,7 +60,7 @@ export default function App() {
 
   const capacity = useMemo(() => {
     const caps: Record<string, number> = {}
-    rosterList.forEach((n) => (caps[n] = usesFor(n, cycle, agent)))
+    rosterList.forEach((n) => (caps[n] = usesFor(n, cycle)))
     return maxTeamsWithSalvage(caps)
   }, [rosterList, cycle, agent])
 
@@ -86,14 +85,8 @@ export default function App() {
           </label>
           {cycle && (
             <div className="cycle-box">
-              <label className="agent-pick">
-                <span>Emergency Agent <small>+1 use</small></span>
-                <select value={agent ?? ''} onChange={(e) => setAgentPick(e.target.value)}>
-                  <option value="">None selected</option>
-                  {[...rosterList].sort().map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-              <p className="hint">Ends {CYCLE.ends}. The {CYCLE.enhanced.length} Resonators marked ★ are enhanced this patch and have combat buffs, so teams with them score slightly higher (this list is the newest one found, from patch 3.7, and may change for 3.8). Pick the one Resonator you made your Emergency Agent and they get one extra use. Scores are multiplied ×{CYCLE.roundMultipliers.join(', ×')} over the three rounds, and the Matrix Mimic and Cycle Medals add points on top; those do not change which teams are best.</p>
+              <p className="agent-line"><b>Emergency Agent: {CYCLE.agent}</b> <small>+1 use, set by the game this patch</small></p>
+              <p className="hint">Ends {CYCLE.ends}. The {CYCLE.enhanced.length} Resonators marked ★ are enhanced this patch and have combat buffs, so teams with them score slightly higher (this list is the newest one found, from patch 3.7, and may change for 3.8). Scores are multiplied ×{CYCLE.roundMultipliers.join(', ×')} over the three rounds, and the Matrix Mimic and Cycle Medals add points on top; those do not change which teams are best.</p>
             </div>
           )}
         </div>
@@ -106,7 +99,7 @@ export default function App() {
 
       <section className="panel" aria-labelledby="s1">
         <h2 id="s1"><span className="step">1</span>Your Roster</h2>
-        <Roster roster={roster} cycleBonus={cycle} agent={agent} onToggle={toggle} onSetMany={setMany} />
+        <Roster roster={roster} cycleBonus={cycle} onToggle={toggle} onSetMany={setMany} />
       </section>
 
       <section className="panel" aria-labelledby="s2">

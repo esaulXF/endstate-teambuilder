@@ -280,3 +280,6 @@ select.field { cursor: pointer; }
 .agent-pick { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .agent-pick small { color: var(--dim); font-weight: 500; }
 .agent-pick select { min-height: 32px; padding: 2px 8px; }
+
+.agent-line { margin: 0 0 4px; }
+.agent-line small { color: var(--dim); font-weight: 500; }
