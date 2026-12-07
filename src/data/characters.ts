@@ -58,14 +58,22 @@ export const BY_NAME: Record<string, Resonator> = Object.fromEntries(RESONATORS.
 // Default: every Resonator has 1 use. These support characters have 2 permanently.
 export const PERMANENT_TWO_USE = new Set(['Shorekeeper', 'Verina', 'Mornye', 'Baizhi', 'Suisui', 'Buling', 'Lily'])
 
-// Extra second uses from the current challenge cycle (Emergency Agent bonus).
-// Chisa was the 3.5 agent and does NOT get a second use in 3.8. The 3.8 agent is not confirmed anywhere
-// I could find, so Denia (the 3.6 agent) stays as a placeholder to keep the toggle testable.
-// UNCONFIRMED: replace this list when the real 3.8 / next-cycle agent is known.
-export const CYCLE_BONUS = { name: 'Adversity Vanguard', patch: '3.8', confirmed: false, resonators: ['Denia'] }
+// ---- Current challenge cycle: Adversity Vanguard (versions 3.5 to 3.8, ends 22 December 2026) ----
+// Sources: third-party guides (senseos.gg, u7buy.com). Buff sizes for the enhanced Resonators are not published there.
+export const CYCLE = {
+  name: 'Adversity Vanguard',
+  versions: '3.5 to 3.8',
+  ends: '22 December 2026',
+  // Combat buffs for the whole cycle.
+  enhanced: ['Jiyan', 'Yinlin', 'Jinhsi', 'Changli', 'Zhezhi', 'Xiangli Yao', 'Camellya', 'Carlotta', 'Roccia', 'Phoebe', 'Brant', 'Cantarella'],
+  // Emergency Agent: the player picks one Resonator who gets +1 Vigor (one extra use).
+  agentExtraUses: 1,
+  roundMultipliers: [1, 1.15, 1.25],
+}
+export const ENHANCED = new Set(CYCLE.enhanced)
 
-export function usesFor(name: string, cycleBonus: boolean): number {
-  if (PERMANENT_TWO_USE.has(name)) return 2
-  if (cycleBonus && CYCLE_BONUS.resonators.includes(name)) return 2
-  return 1
+/** Uses of a Resonator. With the cycle on, the chosen Emergency Agent gets one extra use. */
+export function usesFor(name: string, cycleBonus: boolean, agent: string | null = null): number {
+  const base = PERMANENT_TWO_USE.has(name) ? 2 : 1
+  return cycleBonus && agent === name ? base + CYCLE.agentExtraUses : base
 }

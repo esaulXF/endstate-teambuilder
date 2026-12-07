@@ -5,6 +5,13 @@ export type Team = string[] // up to 3 Resonator names
 
 /** Team score: power, role balance, effect links between kits and known build tiers (see data/synergy.ts). Not official. */
 const SCORE_CACHE = new Map<string, number>()
+/** Resonators enhanced by the current cycle: each one on a team adds a small bonus. */
+let ENHANCED_NOW = new Set<string>()
+export function setEnhanced(names: string[]) {
+  ENHANCED_NOW = new Set(names)
+  SCORE_CACHE.clear()
+}
+export const ENHANCED_BONUS = 1
 export function scoreTeam(team: Team): number {
   const key = [...team].sort().join('|')
   const hit = SCORE_CACHE.get(key)
@@ -17,7 +24,7 @@ export function scoreTeam(team: Team): number {
 function computeScore(team: Team): number {
   const m = team.map((n) => BY_NAME[n])
   let s = 0, dps = 0, sup = 0
-  m.forEach((c) => { s += c.power; if (c.role === 'Main DPS') dps++; if (c.role === 'Support') sup++ })
+  m.forEach((c) => { s += c.power + (ENHANCED_NOW.has(c.name) ? ENHANCED_BONUS : 0); if (c.role === 'Main DPS') dps++; if (c.role === 'Support') sup++ })
   s -= (3 - m.length) * 6
   if (!dps) s -= 8
   if (dps > 1) s -= 2 * (dps - 1)

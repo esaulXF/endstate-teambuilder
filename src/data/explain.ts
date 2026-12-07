@@ -12,6 +12,7 @@ export interface ExplainContext {
   teams: string[][] // all built teams, in order
   manual: string[][] // the player's own teams
   index: number // position of this team in `teams`
+  cycle?: { enhanced: string[]; agent: string | null } // current cycle bonuses that were on when the team was built
   salvage?: boolean // built from leftover uses, so two Supports are allowed
 }
 
@@ -63,6 +64,12 @@ export function explainTeam(team: string[], ctx: ExplainContext): Explain {
   }
 
   if (ctx.salvage) lines.push(`Salvage team: built from leftover uses after the real teams were set. Two Supports are allowed here${team.filter((n) => BY_NAME[n].role === 'Support').length > 1 ? ', and this team uses that exception' : ', although this one did not need it'}.`)
+
+  if (ctx.cycle) {
+    const enh = team.filter((n) => ctx.cycle!.enhanced.includes(n))
+    if (enh.length) lines.push(`Cycle bonus: ${list(enh)} ${enh.length === 1 ? 'is' : 'are'} enhanced in Adversity Vanguard, so this team scores slightly higher.`)
+    if (ctx.cycle.agent && team.includes(ctx.cycle.agent)) lines.push(`Cycle bonus: ${ctx.cycle.agent} is your Emergency Agent and has one extra use, which lets ${ctx.cycle.agent} appear in more teams.`)
+  }
 
   // Roles
   const byRole = (r: string) => team.filter((n) => BY_NAME[n].role === r)

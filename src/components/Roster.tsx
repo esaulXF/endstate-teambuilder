@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { RESONATORS, CYCLE_BONUS, CATEGORY_LABEL, isRover, usesFor, type Category, type Element, type Role, type Resonator } from '../data/characters'
+import { RESONATORS, ENHANCED, CATEGORY_LABEL, isRover, usesFor, type Category, type Element, type Role, type Resonator } from '../data/characters'
 import { ELEMENT_COLOR, Medal, Stars } from './Medal'
 import { usePersistent } from '../lib/storage'
 
@@ -25,11 +25,12 @@ const QUICK_ADD: Partial<Record<Category, { label: string; names: string[] }>> =
 interface Props {
   roster: Set<string>
   cycleBonus: boolean
+  agent: string | null
   onToggle: (name: string) => void
   onSetMany: (names: string[], on: boolean) => void
 }
 
-export function Roster({ roster, cycleBonus, onToggle, onSetMany }: Props) {
+export function Roster({ roster, cycleBonus, agent, onToggle, onSetMany }: Props) {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<SortKey>('nameUp')
   const [el, setEl] = useState<Element | null>(null)
@@ -46,8 +47,9 @@ export function Roster({ roster, cycleBonus, onToggle, onSetMany }: Props) {
   // A plain function (not a component) so tiles keep their identity and focus between renders.
   const tile = (c: Resonator) => {
     const on = roster.has(c.name)
-    const uses = usesFor(c.name, cycleBonus)
-    const cyc = cycleBonus && CYCLE_BONUS.resonators.includes(c.name)
+    const uses = usesFor(c.name, cycleBonus, agent)
+    const cyc = cycleBonus && agent === c.name
+    const enh = cycleBonus && ENHANCED.has(c.name)
     return (
       <motion.button
         key={c.name}
@@ -60,7 +62,7 @@ export function Roster({ roster, cycleBonus, onToggle, onSetMany }: Props) {
       >
         <Medal c={c} />
         <span className="tile-text">
-          <span className="tile-name">{c.name}{uses === 2 && <b className={`x2${cyc ? ' cyc' : ''}`} title={cyc ? 'Second use from the current cycle' : 'Can be used in two teams'}>×2</b>}</span>
+          <span className="tile-name">{c.name}{uses >= 2 && <b className={`x2${cyc ? ' cyc' : ''}`} title={cyc ? 'Extra use from being the Emergency Agent' : 'Can be used in two teams'}>×{uses}</b>}{enh && <b className="enh" title="Enhanced in the current cycle">★</b>}</span>
           <span className="tile-meta"><Stars rarity={c.rarity} /> {c.element}, {c.role}</span>
           <span className="tile-meta">v{c.version}</span>
         </span>

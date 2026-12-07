@@ -9,7 +9,10 @@ assert.ok(RESONATORS.every((c) => c.version !== '0'), 'every Resonator has a rel
 
 // Default uses: Denia is 1 use, permanent supports are 2.
 assert.equal(usesFor('Denia', false), 1)
-assert.equal(usesFor('Denia', true), 2)
+assert.equal(usesFor('Denia', true, 'Denia'), 2)
+assert.equal(usesFor('Denia', true), 1)
+assert.equal(usesFor('Mornye', true, 'Mornye'), 3)
+assert.equal(usesFor('Denia', false, 'Denia'), 1)
 for (const n of PERMANENT_TWO_USE) assert.equal(usesFor(n, false), 2)
 assert.equal(usesFor('Aemeath', true), 1)
 assert.equal(usesFor('Lily', false), 2)
@@ -156,4 +159,27 @@ console.log('rover tests passed')
   p.teams.forEach((t) => assert.ok(t.some((n) => BY_NAME[n].role !== 'Support'), 'every team has a damage dealer'))
   assert.ok(p.salvaged >= 1, 'leftover Supports form a salvage team')
   console.log('salvage tests passed')
+}
+
+// ---- cycle: Adversity Vanguard ----
+{
+  const { CYCLE, ENHANCED } = await import('../src/data/characters')
+  const { scoreTeam, setEnhanced } = await import('../src/lib/solver')
+  const { planRest: plan3 } = await import('../src/lib/plan')
+  assert.equal(CYCLE.enhanced.length, 12)
+  CYCLE.enhanced.forEach((n) => assert.ok(BY_NAME[n], `${n} exists`))
+  assert.ok(ENHANCED.has('Jinhsi') && !ENHANCED.has('Denia'))
+  setEnhanced([])
+  const base = scoreTeam(['Jinhsi', 'Zhezhi', 'Verina'])
+  setEnhanced(['Jinhsi', 'Zhezhi'])
+  assert.equal(scoreTeam(['Jinhsi', 'Zhezhi', 'Verina']), base + 2, 'each enhanced member adds the bonus')
+  setEnhanced([])
+  const names = ['Jinhsi', 'Zhezhi', 'Verina', 'Changli', 'Lupa', 'Brant', 'Aemeath', 'Lynae', 'Mornye']
+  const u = (n: string) => usesFor(n, true, 'Aemeath')
+  const pl = plan3(names, [], u, { enhanced: [...CYCLE.enhanced], agent: 'Aemeath' }) as any
+  assert.equal(pl.kind, 'ready')
+  assert.equal(pl.cycle.agent, 'Aemeath')
+  const count = pl.teams.flat().filter((n: string) => n === 'Aemeath').length
+  assert.ok(count <= 2, 'agent used at most twice')
+  console.log('cycle tests passed')
 }

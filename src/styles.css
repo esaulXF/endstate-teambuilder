@@ -274,3 +274,9 @@ select.field { cursor: pointer; }
 @media (min-width: 1700px) { .shell { zoom: 0.8; } }
 @media (min-width: 2100px) { .shell { zoom: 1.35; } }
 @media (min-width: 2700px) { .shell { zoom: 1.7; } }
+
+.enh { margin-left: 6px; font: 600 11px var(--body); padding: 0 5px; border: 1px solid var(--acc); color: var(--hl); white-space: nowrap; }
+.cycle-box { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); max-width: 78ch; }
+.agent-pick { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.agent-pick small { color: var(--dim); font-weight: 500; }
+.agent-pick select { min-height: 32px; padding: 2px 8px; }

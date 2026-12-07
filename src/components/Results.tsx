@@ -40,7 +40,7 @@ export function Results({ plan, busy, stale, showWhy, roster }: { plan: Plan | n
   if (!plan) return <p className="empty">Press Build Teams to see your teams here.</p>
   if (plan.kind === 'empty') return <p className="empty">Select at least 3 Resonators in step 1 to see teams here.</p>
   if (plan.kind === 'fix') return <p className="empty bad">Finish or fix your teams in step 2 to build the rest.</p>
-  const { teams, leftover, spare, manual, summary, salvaged } = plan
+  const { teams, leftover, spare, manual, summary, salvaged, cycle } = plan
   return (
     <div className={busy || stale ? 'results busy' : 'results'}>
       {stale && <p className="hint stale" role="status">Your roster changed. Press Build Teams to update.</p>}
@@ -64,7 +64,7 @@ export function Results({ plan, busy, stale, showWhy, roster }: { plan: Plan | n
                 </div>
               )
             })}
-            {showWhy && <Why team={t} ctx={{ owned: roster, teams, manual, index: i, salvage: i >= teams.length - salvaged }} />}
+            {showWhy && <Why team={t} ctx={{ owned: roster, teams, manual, index: i, salvage: i >= teams.length - salvaged, cycle }} />}
           </motion.article>
         ))}
       </div>

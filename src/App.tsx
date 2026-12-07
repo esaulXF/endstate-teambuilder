@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { BY_NAME, CYCLE_BONUS, isRover, usesFor } from './data/characters'
+import { BY_NAME, CYCLE, isRover, usesFor } from './data/characters'
 import { maxTeamsWithSalvage } from './lib/solver'
 import { planRest, type Plan } from './lib/plan'
 import { usePersistent } from './lib/storage'
@@ -27,6 +27,7 @@ export default function App() {
   const [theme, setTheme] = usePersistent<Theme>('wuwa-endstate-theme', legacyTheme(), (r) => (r === 'light' || r === 'flamingo' ? r : 'dark'))
   const [why, setWhy] = usePersistent<boolean>('wuwa-endstate-why', false, (r) => r === true)
   const [cycle, setCycle] = usePersistent<boolean>('wuwa-endstate-cycle-v2', false)
+  const [agentPick, setAgentPick] = usePersistent<string>('wuwa-endstate-agent', '', (r) => (typeof r === 'string' && r in BY_NAME ? r : ''))
   const [manual, setManual] = usePersistent<Slot[][]>('wuwa-endstate-manual-v2', [], (r) =>
     Array.isArray(r) ? r.map((t) => (Array.isArray(t) ? t.slice(0, 3).map((n) => (typeof n === 'string' && n in BY_NAME ? n : null)) : [null, null, null])) : [],
   )
@@ -39,7 +40,8 @@ export default function App() {
   }, [theme])
 
   const roster = useMemo(() => new Set(rosterList), [rosterList])
-  const usesOf = (n: string) => usesFor(n, cycle)
+  const agent = cycle && rosterList.includes(agentPick) ? agentPick : null
+  const usesOf = (n: string) => usesFor(n, cycle, agent)
 
   // Drop own-team picks that are no longer in the roster.
   useEffect(() => {
@@ -47,21 +49,21 @@ export default function App() {
   }, [roster, manual, setManual])
 
   // Teams are only built when the button is pressed, so selecting Resonators stays fast.
-  const inputKey = JSON.stringify([rosterList, manual, cycle])
+  const inputKey = JSON.stringify([rosterList, manual, cycle, agent])
   const stale = !!built && built.key !== inputKey
   const build = () => {
     setBusy(true)
     setTimeout(() => {
-      setBuilt({ plan: planRest(rosterList, manual, (n) => usesFor(n, cycle)), key: inputKey })
+      setBuilt({ plan: planRest(rosterList, manual, usesOf, { enhanced: cycle ? CYCLE.enhanced : [], agent }), key: inputKey })
       setBusy(false)
     }, 30)
   }
 
   const capacity = useMemo(() => {
     const caps: Record<string, number> = {}
-    rosterList.forEach((n) => (caps[n] = usesFor(n, cycle)))
+    rosterList.forEach((n) => (caps[n] = usesFor(n, cycle, agent)))
     return maxTeamsWithSalvage(caps)
-  }, [rosterList, cycle])
+  }, [rosterList, cycle, agent])
 
   const toggle = (n: string) => {
     if (roster.has(n)) return setRosterList(rosterList.filter((x) => x !== n))
@@ -80,8 +82,20 @@ export default function App() {
           <h1>Endstate Matrix Team Builder</h1>
           <label className="switch">
             <input type="checkbox" checked={cycle} onChange={(e) => setCycle(e.target.checked)} />
-            <span>Include Cycle Bonuses <b className="cycle-tag">{CYCLE_BONUS.name}, Patch {CYCLE_BONUS.patch}</b></span>
+            <span>Include Cycle Bonuses <b className="cycle-tag">{CYCLE.name}, Patches {CYCLE.versions}</b></span>
           </label>
+          {cycle && (
+            <div className="cycle-box">
+              <label className="agent-pick">
+                <span>Emergency Agent <small>+1 use</small></span>
+                <select value={agent ?? ''} onChange={(e) => setAgentPick(e.target.value)}>
+                  <option value="">None selected</option>
+                  {[...rosterList].sort().map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <p className="hint">Ends {CYCLE.ends}. The {CYCLE.enhanced.length} Resonators marked ★ are enhanced and have combat buffs all cycle, so teams with them score slightly higher. Pick the one Resonator you made your Emergency Agent and they get one extra use. Scores are multiplied ×{CYCLE.roundMultipliers.join(', ×')} over the three rounds, and the Matrix Mimic and Cycle Medals add points on top; those do not change which teams are best.</p>
+            </div>
+          )}
         </div>
         <motion.div className="readout" key={capacity} initial={{ opacity: 0.4, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }} aria-live="polite">
           <span className="readout-num">{capacity}</span>
@@ -92,7 +106,7 @@ export default function App() {
 
       <section className="panel" aria-labelledby="s1">
         <h2 id="s1"><span className="step">1</span>Your Roster</h2>
-        <Roster roster={roster} cycleBonus={cycle} onToggle={toggle} onSetMany={setMany} />
+        <Roster roster={roster} cycleBonus={cycle} agent={agent} onToggle={toggle} onSetMany={setMany} />
       </section>
 
       <section className="panel" aria-labelledby="s2">

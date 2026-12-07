@@ -1,11 +1,11 @@
-import { countUsage, feasible2, maxTeams, maxTeamsWithSalvage, salvage, solve, teamProblem, type Team } from './solver'
+import { setEnhanced, countUsage, feasible2, maxTeams, maxTeamsWithSalvage, salvage, solve, teamProblem, type Team } from './solver'
 
 export type Slot = string | null
 
 export type Plan =
   | { kind: 'empty' } // fewer than 3 Resonators selected
   | { kind: 'fix' } // own teams exist but are incomplete or break a rule
-  | { kind: 'ready'; summary: string; teams: Team[]; leftover: string[]; salvaged: number; spare: Record<string, number>; manual: string[][] }
+  | { kind: 'ready'; summary: string; teams: Team[]; leftover: string[]; salvaged: number; spare: Record<string, number>; manual: string[][]; cycle?: { enhanced: string[]; agent: string | null } }
 
 export function manualProblems(manual: Slot[][], usesOf: (n: string) => number) {
   const usage = countUsage(manual)
@@ -13,9 +13,18 @@ export function manualProblems(manual: Slot[][], usesOf: (n: string) => number) 
 }
 
 /** Uses what is left after the player's own teams and builds as many full teams as possible. */
-export function planRest(roster: string[], manual: Slot[][], usesOf: (n: string) => number): Plan {
+export function planRest(roster: string[], manual: Slot[][], usesOf: (n: string) => number, cycle: { enhanced: string[]; agent: string | null } = { enhanced: [], agent: null }): Plan {
   if (roster.length < 3) return { kind: 'empty' }
   if (manualProblems(manual, usesOf).some((p) => p !== null)) return { kind: 'fix' }
+  setEnhanced(cycle.enhanced.filter((n) => roster.includes(n)))
+  try {
+    return { ...planCore(roster, manual, usesOf), cycle } as Plan
+  } finally {
+    setEnhanced([])
+  }
+}
+
+function planCore(roster: string[], manual: Slot[][], usesOf: (n: string) => number): Plan {
   const used = countUsage(manual)
   const caps: Record<string, number> = {}
   roster.forEach((n) => (caps[n] = usesOf(n) - (used[n] || 0)))
